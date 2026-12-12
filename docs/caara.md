@@ -384,8 +384,11 @@ brew uninstall --cask --zap caara
 
 The generated cask chooses the matching GitHub release tarball for Apple Silicon macOS, Linux x64,
 or Linux arm64. It validates per-artifact checksums, installs the `caara` binary, and delegates
-postflight setup to `caara install-service`. Normal uninstall delegates to
-`caara uninstall-service`, preserving config, state, sessions, and logs. Zap maps to the Caara
+setup to `caara install-service` through an `installer script:` stanza. Normal uninstall delegates
+to `caara uninstall-service` through an `uninstall script:` stanza, preserving config, state,
+sessions, and logs. Both run the staged executable without sudo. The cask avoids
+`postflight_steps`/`uninstall_preflight_steps` because Homebrew sandboxes those with a substitute
+HOME and no launchd or systemd access. Zap maps to the Caara
 config/state/log cleanup paths. The cask does not duplicate launchd or systemd service definitions.
 
 The release workflow loads the Homebrew tap token from 1Password, rewrites `Casks/caara.rb` from the

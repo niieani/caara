@@ -64,8 +64,15 @@ describe("Homebrew cask generation", () => {
         const cask = yield* renderFixtureCask();
 
         assert.match(cask, /binary "caara"/u);
-        assert.match(cask, /postflight do[\s\S]*args: \["install-service"\]/u);
-        assert.match(cask, /uninstall_preflight do[\s\S]*args: \["uninstall-service"\]/u);
+        assert.match(
+          cask,
+          /installer script: \{\n {4}executable: "caara",\n {4}args: {7}\["install-service"\],\n {4}sudo: {7}false,/u,
+        );
+        assert.match(
+          cask,
+          /uninstall script: \{\n {4}executable: "caara",\n {4}args: {7}\["uninstall-service"\],\n {4}sudo: {7}false,/u,
+        );
+        assert.ok(!/postflight|uninstall_preflight|system_command/u.test(cask));
         assert.ok(!/uninstall-service", "--purge/u.test(cask));
         assert.match(cask, /zap trash: \[/u);
         assert.match(cask, /~\/\.config\/caara/u);
